@@ -9,7 +9,7 @@ Aplicación portable para Windows que reúne once herramientas para ordenar, ren
 ## Descargar
 
 1. Entra en [Releases](https://github.com/Xaival/Gestor-de-archivos/releases).
-2. Descarga `GestorArchivos.exe` de la versión más reciente.
+2. Descarga el archivo `.exe` de la versión más reciente.
 3. Ábrelo. No hace falta instalar nada más.
 
 Necesita WebView2, que ya viene incluido en Windows 11 y en la mayoría de equipos con Windows 10. Como el programa no tiene firma digital, Windows puede avisar de que el editor es desconocido.
@@ -62,7 +62,7 @@ Retira los archivos del tipo que elijas, solo en la carpeta o también en sus su
 
 ### Archivos temporales
 
-Vacía la carpeta de temporales de tu usuario, ahora mismo o cada vez que inicies sesión. Se salta los archivos en uso y conserva la carpeta principal.
+Vacía la carpeta de temporales de tu usuario, ahora mismo o cada vez que inicies sesión. Se salta los archivos en uso y conserva la carpeta principal. La limpieza automática queda como una tarea de Windows, así que sigue funcionando aunque muevas o borres el programa. Para quitarla, desactívala antes desde el gestor.
 
 > [!WARNING]
 > Esta limpieza es definitiva. Cierra antes tus programas y termina las instalaciones que tengas a medias.
@@ -81,42 +81,54 @@ Lleva a la carpeta principal los archivos repartidos en subcarpetas, hasta la pr
 
 Crea un ZIP o 7Z por cada subcarpeta. Puedes mantener las carpetas originales o retirarlas a `.Gestor-recuperacion` una vez comprobado cada archivo comprimido.
 
-<!-- Captura 7 -->
+<!-- Capturas 7 y 8 -->
 <img width="800" alt="Herramienta Comprimidos" src="https://github.com/user-attachments/assets/f352bc3a-a5d3-4e5f-bc26-f00f167cd8f1" />
+<img width="800" alt="Más opciones de Comprimidos" src="https://github.com/user-attachments/assets/63de41d6-e2f3-4287-bd83-774432fa5f0e" />
 
 ### Renombrado
 
 Renombra archivos y carpetas en grupo, también dentro de subcarpetas. Permite reemplazar texto, quedarse con una parte del nombre y componer uno nuevo.
 
-<!-- Capturas 8, 9 y 10 -->
-<img width="800" alt="Herramienta Renombrado" src="https://github.com/user-attachments/assets/63de41d6-e2f3-4287-bd83-774432fa5f0e" />
-<img width="800" alt="Opciones de Renombrado" src="https://github.com/user-attachments/assets/6a33df48-b5d6-40cf-ae5f-f8f13f267beb" />
+<!-- Capturas 9 y 10 -->
+<img width="800" alt="Herramienta Renombrado" src="https://github.com/user-attachments/assets/6a33df48-b5d6-40cf-ae5f-f8f13f267beb" />
 <img width="800" alt="Más opciones de Renombrado" src="https://github.com/user-attachments/assets/c122e894-9e27-4437-bc7d-aa54d75f447b" />
 
 ### Programar apagado
 
 Apaga el equipo cuando pase el tiempo que indiques o a una hora concreta. Mantén el gestor abierto: si lo cierras, el apagado se cancela.
 
-<!-- Capturas 11 y 12 -->
+<!-- Captura 11 -->
 <img width="800" alt="Herramienta Programar apagado" src="https://github.com/user-attachments/assets/e0684f41-ae23-4162-8bf3-a61c3a87d525" />
-<img width="800" alt="Opciones de Programar apagado" src="https://github.com/user-attachments/assets/7ecc865c-589e-4371-b075-235bc91e54a9" />
 
 ### Host Block
 
-Bloquea una lista de dominios no deseados mediante el archivo `hosts` de Windows. Puedes activarlo, actualizar la lista o desactivarlo cuando quieras, y antes de cada cambio se guarda un respaldo. Windows pedirá permiso de administrador una vez mientras el gestor siga abierto.
+Bloquea una lista de dominios no deseados mediante el archivo `hosts` de Windows. Puedes activarlo, actualizar la lista o desactivarlo cuando quieras, y se guarda un respaldo de tus líneas originales. Windows pedirá permiso de administrador una vez mientras el gestor siga abierto.
 
-<!-- Captura 13 -->
-<img width="800" alt="Herramienta Host Block" src="https://github.com/user-attachments/assets/7692cabb-1a98-441f-b34a-1390f9e083ab" />
+<!-- Captura 12 -->
+<img width="800" alt="Herramienta Host Block" src="https://github.com/user-attachments/assets/7ecc865c-589e-4371-b075-235bc91e54a9" />
 
 ### Comprimir vídeo
 
 Reduce el tamaño de un vídeo o de todos los de una carpeta, en MP4, MKV o WebM, y permite cambiar la resolución. Crea una copia terminada en `_comprimido` y conserva el original. En MP4 y MKV aprovecha la tarjeta gráfica NVIDIA si es compatible.
 
-<!-- Captura 14 -->
-<img width="800" alt="Herramienta Comprimir vídeo" src="https://github.com/user-attachments/assets/ceaa2d0b-1189-4139-8fdc-30d6c21a5793" />
+<!-- Capturas 13 y 14 -->
+<img width="800" alt="Herramienta Comprimir vídeo" src="https://github.com/user-attachments/assets/7692cabb-1a98-441f-b34a-1390f9e083ab" />
+<img width="800" alt="Más opciones de Comprimir vídeo" src="https://github.com/user-attachments/assets/ceaa2d0b-1189-4139-8fdc-30d6c21a5793" />
 
 ## Antes de empezar
 
 - Revisa la vista previa antes de aplicar los cambios: no hay un botón para deshacer.
 - Si detienes una operación, los cambios ya hechos se mantienen.
 - Las carpetas del sistema están protegidas y no se pueden modificar.
+
+## Compilar
+
+1. Instala [Go](https://go.dev/dl/) 1.27.4 o posterior.
+2. Descarga el ZIP del código desde [Releases](https://github.com/Xaival/Gestor-de-archivos/releases) (el que termina en `-codigo.zip`) y descomprímelo.
+3. En Windows, ejecuta `compilar-windows.bat`: comprueba el código y genera `GestorArchivos.exe` en esa misma carpeta.
+
+El código también incluye una versión para Linux, `compilar-linux.sh`, que todavía no se ha probado en marcha.
+
+## Licencias
+
+El gestor incluye [FFmpeg](https://ffmpeg.org), con licencia GPL versión 3, para comprimir vídeo. Su código fuente y los avisos de las demás bibliotecas están en [AVISOS-DE-TERCEROS.md](AVISOS-DE-TERCEROS.md).
