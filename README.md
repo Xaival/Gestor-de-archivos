@@ -124,7 +124,7 @@ Reduce el tamaño de un vídeo o de todos los de una carpeta, en MP4, MKV o WebM
 ## Compilar
 
 1. Instala [Go](https://go.dev/dl/) 1.27.4 o posterior.
-2. Descarga el ZIP del código desde [Releases](https://github.com/Xaival/Gestor-de-archivos/releases) (el que termina en `-codigo.zip`) y descomprímelo.
+2. Descarga `GestorArchivos-codigo.zip` desde [Releases](https://github.com/Xaival/Gestor-de-archivos/releases) y descomprímelo.
 3. En Windows, ejecuta `compilar-windows.bat`: comprueba el código y genera `GestorArchivos.exe` en esa misma carpeta.
 
 El código también incluye una versión para Linux, `compilar-linux.sh`, que todavía no se ha probado en marcha.
