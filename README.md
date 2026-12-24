@@ -1,119 +1,122 @@
 # Gestor de archivos
 
-Go selecciona automáticamente plataforma_windows.go o plataforma_linux.go al compilar. La interfaz consulta el sistema a Go y adapta las rutas y los nombres. Cada sistema necesita su propio ejecutable.
+Aplicación portable para Windows que reúne once herramientas para ordenar, renombrar, comprimir y limpiar archivos y carpetas.
 
-- Windows usa WebView2 y GestorArchivos.exe. FFmpeg queda integrado en el ejecutable de Windows. Para 7Z, tar.exe de Windows comprime los datos y el gestor escribe el índice, de modo que se admiten nombres en cualquier alfabeto.
-- Linux usa GTK 3 y WebKitGTK. Busca `funcionalidades/ffmpeg` junto al gestor o en PATH. Para 7Z usa 7zz, 7z o bsdtar. Distingue mayúsculas y trata los nombres que empiezan por punto como ocultos. Si el disco no informa de la fecha de creación, se usa la última modificación.
-- En Linux, la limpieza solo procesa archivos propios de /tmp con más de siete días sin modificar y se desactiva con privilegios de root. El inicio automático usa XDG Autostart. El apagado usa systemctl o shutdown según el sistema. Host Block pide permiso con pkexec para respaldar y actualizar /etc/hosts.
+- **Sin instalación:** es un único archivo `.exe`.
+- **Vista previa:** en las herramientas que trabajan con carpetas, el botón del ojo muestra el resultado antes de aplicarlo.
+- **Sin sobrescribir:** si ya existe un archivo con el mismo nombre, se añade un sufijo como `(1)`.
 
-## Estructura de carpetas
+## Descargar
 
-- `Proyecto/` reúne los tres archivos Go, `go.mod` y `go.sum`. Los scripts compilan desde esta carpeta y guardan el ejecutable en la raíz, junto al README y los instaladores que se añadan.
-- `Proyecto/interfaz/` se integra en el ejecutable al compilar.
-- `Proyecto/icono_windows_amd64.syso` contiene el logo de `iconos/Logo.svg`. Go lo integra al compilar para Windows como icono del ejecutable y de la ventana.
-- `Proyecto/iconos/` contiene los originales de diseño. `Respaldos/` guarda la copia anterior a Go en la raíz, fuera de Proyecto. Ambas carpetas quedan fuera del ejecutable.
-- `Proyecto/funcionalidades/ffmpeg.exe` es el binario que Go incorpora al compilar para Windows.
+1. Entra en [Releases](https://github.com/Xaival/Gestor-de-archivos/releases).
+2. Descarga `GestorArchivos.exe` de la versión más reciente.
+3. Ábrelo. No hace falta instalar nada más.
 
-## Uso
+Necesita WebView2, que ya viene incluido en Windows 11 y en la mayoría de equipos con Windows 10. Como el programa no tiene firma digital, Windows puede avisar de que el editor es desconocido.
 
-1. Elige la carpeta en la herramienta o pega su ruta, con o sin comillas. La carpeta se mantiene al cambiar de herramienta. El botón del ojo muestra datos del disco. La vista permanece desplegada al cambiar entre herramientas compatibles. Al estrechar la ventana, el menú se reduce a iconos y después la vista pasa debajo del formulario, y se llega a ella desplazando el contenido. Con el menú reducido, desplegarlo lo muestra flotando sobre el contenido.
-2. Comprueba los destinos. Cada fila muestra la ruta relativa al origen. Al pasar el ratón se iluminan sus correspondencias.
-3. Pulsa el botón de la operación. Se ejecuta directamente. Solo Eliminación selectiva, Comprimidos con la opción Borrar y Limpiar ahora piden confirmación, en una ventana de la propia interfaz. Si el inventario ha cambiado, actualiza la vista previa. Cada operación puede dejar cambios parciales si se cancela o se produce un error. No hay deshacer global.
+Cuando haya una versión nueva, el propio gestor mostrará **Actualizar** al final del menú.
 
 ## Herramientas
 
-- Ordenar procesa archivos de la raíz y, con extracción activada, los de las subcarpetas. Permite agrupar por inicial, fecha o tipo. Retira solo las carpetas que quedan vacías y conserva las que contienen enlaces. Si el destino ya tiene un archivo con el mismo nombre, añade un sufijo.
-- Creación de carpetas admite numeración y letras, relleno, prefijo y sufijo. Los números pueden empezar en 0. Con dos letras se empieza en AA y se continúa con AB… ZZ, AAA.
-- Mapeo muestra el árbol con los filtros activos. Guardar crea un TXT UTF-8 nuevo. Si el nombre existe, elige otro.
-- Eliminación selectiva retira archivos por extensión, en la raíz o también en subcarpetas. Para recuperarlos abre .Gestor-recuperacion dentro de la carpeta de origen y busca la subcarpeta con la fecha de la operación. Se conserva la estructura de rutas. La retirada no libera espacio.
-- Archivos temporales vacía la carpeta Temp del usuario de forma definitiva, con sus subcarpetas, y conserva siempre la carpeta raíz. Omite enlaces y archivos en uso o inaccesibles. El modo automático se activa sin confirmación, registra el ejecutable en el inicio de sesión del usuario y omite lo creado en los dos últimos minutos. Desactívalo antes de mover el programa. No vacía la papelera ni interviene en Prefetch o Windows Temp.
-- Abductor traslada archivos a la raíz según la profundidad. En modo ZIP extrae los archivos sin reproducir sus subdirectorios. Conserva el ZIP. No admite archivos cifrados.
-- Comprimidos crea un ZIP o 7Z por subcarpeta inmediata, incluido su contenido. Borrar traslada los originales a .Gestor-recuperacion después de leer y verificar cada archivo generado.
-- Renombrado aplica los filtros también dentro de subcarpetas. Procesa los hijos antes que sus padres. Primero reemplaza texto en el orden indicado, después extrae y finalmente compone. Usa la primera coincidencia inicial y la última final. Borrar cadena de búsqueda retira ambos marcadores del título. Las posiciones empiezan en 1 y el final es inclusivo. Un final de -1 omite el último carácter.
-- Programar apagado permite indicar duración u hora local. Es necesario mantener abierto el gestor. Si lo cierras, el apagado se cancela. No se fuerza el cierre de aplicaciones con documentos abiertos.
-- Host Block consulta el estado de hosts. Activar y Actualizar descargan la lista pública de Xaival/JSON desde GitHub y usan únicamente los nombres de dominio, dirigidos a 0.0.0.0. Desactivar retira las entradas AntiSpam gestionadas. Si faltan permisos, el sistema pide autorización de administrador una vez: una copia del gestor sin ventana aplica los cambios de hosts y se cierra junto con el gestor. Se guarda un respaldo hosts.gestor-*.bak en el mismo directorio. Revisa la procedencia de la lista antes de activarla.
-- Comprimir vídeo procesa un archivo o los vídeos compatibles de la raíz de la carpeta. Crea una copia con sufijo _comprimido. MP4 y MKV usan HEVC y AAC, con intento NVIDIA y alternativa por CPU. WebM usa VP9 y Opus. Las dimensiones personalizadas deben ser pares. Los cambios de proporción recortan la imagen.
+| Herramienta | Para qué sirve |
+|---|---|
+| [Ordenar](#ordenar) | Organiza los archivos en carpetas por inicial, fecha o tipo |
+| [Creación de carpetas](#creación-de-carpetas) | Crea muchas carpetas numeradas de una vez |
+| [Mapeo](#mapeo) | Guarda el árbol de una carpeta en un archivo de texto |
+| [Eliminación selectiva](#eliminación-selectiva) | Retira archivos según su tipo |
+| [Archivos temporales](#archivos-temporales) | Vacía la carpeta de temporales, a mano o en cada inicio |
+| [Abductor](#abductor) | Saca los archivos de las subcarpetas o de los ZIP |
+| [Comprimidos](#comprimidos) | Crea un ZIP o 7Z por cada subcarpeta |
+| [Renombrado](#renombrado) | Cambia el nombre de muchos archivos y carpetas a la vez |
+| [Programar apagado](#programar-apagado) | Apaga el equipo tras un tiempo o a una hora |
+| [Host Block](#host-block) | Bloquea dominios no deseados en todo el equipo |
+| [Comprimir vídeo](#comprimir-vídeo) | Reduce el tamaño de tus vídeos |
 
-## Vista previa de archivos reales
+### Ordenar
 
-El botón del ojo consulta App.Vista. Sin carpeta seleccionada se indica que falta el origen. Los botones de la interfaz se ejecutan desde la aplicación compilada.
+Organiza los archivos en carpetas por inicial, fecha o tipo. También puede incluir los archivos de las subcarpetas y componer el nombre final con título, fecha, numeración o texto.
 
-La lectura y la ejecución usan crearPlan en Proyecto/main.go. Cada fila registra su origen, destino y operación. Se comparan la configuración, las rutas, el tamaño y las marcas de tiempo de los archivos entre la vista previa y la ejecución. La comprobación no bloquea la carpeta ni sustituye una copia de seguridad.
+<!-- Captura 1 -->
+<img width="800" alt="Herramienta Ordenar" src="https://github.com/user-attachments/assets/0f2137f7-33cb-45e9-8b04-a11a39975dc1" />
 
-En Renombrado la vista reconstruye las rutas finales de los padres y la ejecución mueve primero los hijos. Si un origen produce varias salidas, el resaltado permite seguirlas. Los mapas se exportan con la misma selección de filtros. Al guardar se vuelve a leer la carpeta.
+### Creación de carpetas
 
-La interfaz limita la representación a 2 000 filas para no saturar el navegador. El total se refiere a toda la selección. Los movimientos ya completados permanecen si se cancela. Para las operaciones de retirada se conserva una copia recuperable en `.Gestor-recuperacion`.
+Crea un grupo de carpetas con números o letras. Puedes elegir dónde empieza y termina la numeración, rellenar con ceros y añadir un texto delante o detrás.
 
-## Límites
+<!-- Captura 2 -->
+<img width="800" alt="Herramienta Creación de carpetas" src="https://github.com/user-attachments/assets/6ec93cc1-b748-4c8f-85da-9b7fa0332a73" />
 
-Usa rutas locales absolutas. No se permiten cambios en las carpetas del sistema ni en su contenido. En Windows son Windows, Archivos de programa y ProgramData. Se excluyen enlaces y puntos de reanálisis. El inventario admite hasta 150 000 elementos y se pueden solicitar hasta 100 000 carpetas de una vez. La vista muestra las primeras 2 000 filas. La operación y el TXT usan el conjunto completo. La vista de eliminación muestra solo las coincidencias. Las operaciones no sustituyen destinos existentes. Se añaden sufijos (1), (2) antes de la extensión. Se reservan los nombres originales, incluso durante intercambios de nombres.
+### Mapeo
 
-## Los tres archivos de Go
+Recorre una carpeta, muestra su árbol de archivos y lo guarda en un archivo de texto. Los filtros permiten elegir qué aparece.
 
-- main.go contiene las funciones comunes de las once herramientas y conecta la interfaz con Go.
-- plataforma_windows.go contiene las funciones que dependen de Windows.
-- plataforma_linux.go contiene las funciones que dependen de Linux.
+<!-- Captura 3 -->
+<img width="800" alt="Herramienta Mapeo" src="https://github.com/user-attachments/assets/900897e4-aa5a-4648-af4b-be85e135959a" />
 
-Go elige el archivo de plataforma al compilar. Compila el paquete completo con el punto final de los comandos.
+### Eliminación selectiva
 
-## Desarrollo
+Retira los archivos del tipo que elijas, solo en la carpeta o también en sus subcarpetas. Pide confirmación y no los borra del todo: los guarda en `.Gestor-recuperacion`, dentro de la misma carpeta, por si quieres recuperarlos. Por eso no libera espacio hasta que borres esa carpeta.
 
-El frontend integrado está en Proyecto/interfaz/index.html, Proyecto/interfaz/style.css y un único Proyecto/interfaz/app.js. La ejecución y la vista previa utilizan el plan de Go. Cambiar los archivos de interfaz requiere recompilar.
+<!-- Captura 4 -->
+<img width="800" alt="Herramienta Eliminación selectiva" src="https://github.com/user-attachments/assets/0f5b017f-6854-444a-9d72-c6cea77849ad" />
 
-## Compilar en Windows
+### Archivos temporales
 
-Instala Go 1.27.4 y comprueba que WebView2 esté disponible para ejecutar el gestor. Haz doble clic en `compilar-windows.bat` o ejecuta `.\compilar-windows.bat` desde PowerShell. El script comprueba el código con `go vet` y genera `GestorArchivos.exe` en la raíz del proyecto. Cierra el gestor antes de volver a compilar.
+Vacía la carpeta de temporales de tu usuario, ahora mismo o cada vez que inicies sesión. Se salta los archivos en uso y conserva la carpeta principal.
 
-Para usar la aplicación en un equipo Windows con WebView2 basta con copiar `GestorArchivos.exe`. No hace falta instalar FFmpeg. La compilación requiere `Proyecto/funcionalidades/ffmpeg.exe`.
+> [!WARNING]
+> Esta limpieza es definitiva. Cierra antes tus programas y termina las instalaciones que tengas a medias.
 
-Al comprimir vídeo, el gestor extrae FFmpeg una vez por lote en una carpeta temporal del usuario. Necesita unos 196 MB libres adicionales en el disco de temporales. Al terminar o cancelar, intenta eliminar esa copia. Un cierre forzado podría dejar archivos temporales. El binario de Windows no se incluye en la compilación de Linux.
+<!-- Captura 5 -->
+<img width="800" alt="Herramienta Archivos temporales" src="https://github.com/user-attachments/assets/a654e513-3cf5-4c15-b083-af1128040be8" />
 
-## Compilar en Linux
+### Abductor
 
-Copia el proyecto a Linux. Necesitas Go 1.27.4, compilador de C, pkg-config y los paquetes de desarrollo de GTK 3 y WebKitGTK 4.1 o 4.0. Ejecuta como usuario normal desde la raíz del proyecto.
+Lleva a la carpeta principal los archivos repartidos en subcarpetas, hasta la profundidad que indiques. También puede extraer el contenido de archivos ZIP sin contraseña.
 
-~~~sh
-sh compilar-linux.sh
-./GestorArchivos
-~~~
+<!-- Captura 6 -->
+<img width="800" alt="Herramienta Abductor" src="https://github.com/user-attachments/assets/2a49fed9-ef22-4eb8-b3e0-a80d21a08989" />
 
-El script selecciona la versión de WebKitGTK instalada y comprueba el código con go vet antes de compilar. Para probar vídeo y 7Z instala también FFmpeg y una de las herramientas de compresión indicadas arriba.
+### Comprimidos
 
-## Pruebas automáticas
+Crea un ZIP o 7Z por cada subcarpeta. Puedes mantener las carpetas originales o retirarlas a `.Gestor-recuperacion` una vez comprobado cada archivo comprimido.
 
-Las pruebas se distribuyen aparte en GestorArchivos-pruebas.zip. Para ejecutarlas, extrae el ZIP dentro de la carpeta Proyecto y usa `go -C Proyecto test '-overlay=pruebas/overlay.json' -count=1 ./...`. Las pruebas de sistema utilizan archivos temporales. La descarga de Host Block solo se prueba si se define GESTOR_PROBAR_LISTA=1.
+<!-- Captura 7 -->
+<img width="800" alt="Herramienta Comprimidos" src="https://github.com/user-attachments/assets/f352bc3a-a5d3-4e5f-bc26-f00f167cd8f1" />
 
-## Estado de la migración
+### Renombrado
 
-### Implementado
+Renombra archivos y carpetas en grupo, también dentro de subcarpetas. Permite reemplazar texto, quedarse con una parte del nombre y componer uno nuevo.
 
-- [x] Conectar las once herramientas al backend de Go y mantener un único app.js.
-- [x] Sustituir la maqueta por una vista previa del disco. Mantener el panel entre pestañas, los iconos y las relaciones entre nombres.
-- [x] Validar nombres y resolver colisiones sin sobrescribir. Detectar cambios antes de ejecutar.
-- [x] Crear, ordenar, mapear, retirar, extraer, comprimir y renombrar con opciones dinámicas.
-- [x] Añadir selección nativa de vídeo y compresión mediante FFmpeg. Mantener los originales.
-- [x] Conectar temporales, inicio de sesión, temporizador de apagado y Host Block.
-- [x] Añadir pruebas aisladas, estado de operación, interrupción y mensajes de error.
-- [x] Seleccionar automáticamente Windows o Linux en Go y adaptar las rutas de la interfaz.
+<!-- Capturas 8, 9 y 10 -->
+<img width="800" alt="Herramienta Renombrado" src="https://github.com/user-attachments/assets/63de41d6-e2f3-4287-bd83-774432fa5f0e" />
+<img width="800" alt="Opciones de Renombrado" src="https://github.com/user-attachments/assets/6a33df48-b5d6-40cf-ae5f-f8f13f267beb" />
+<img width="800" alt="Más opciones de Renombrado" src="https://github.com/user-attachments/assets/c122e894-9e27-4437-bc7d-aa54d75f447b" />
 
-### Verificaciones pendientes en un entorno desechable
+### Programar apagado
 
-- [ ] Ejecutar sh compilar-linux.sh en Linux y validar los diálogos de GTK, el inicio automático XDG, los permisos, la limpieza y las herramientas externas.
-- [ ] Probar un apagado real y la suspensión del equipo durante una cuenta atrás en una máquina virtual.
-- [ ] Verificar el inicio de sesión con limpieza automática en una cuenta de prueba y su desactivación.
-- [ ] Comprobar la escritura y restauración en el hosts del sistema con permisos de administrador y verificar la resolución de dominios.
-- [ ] Probar conjuntos muy grandes, archivos bloqueados y unidades con poco espacio. La cancelación no deshace las operaciones anteriores.
-- [x] Verificar la aceleración NVENC en un equipo compatible. Comprobada con una RTX 5070 Ti en MP4.
+Apaga el equipo cuando pase el tiempo que indiques o a una hora concreta. Mantén el gestor abierto: si lo cierras, el apagado se cancela.
 
-### Mejoras opcionales
+<!-- Capturas 11 y 12 -->
+<img width="800" alt="Herramienta Programar apagado" src="https://github.com/user-attachments/assets/e0684f41-ae23-4162-8bf3-a61c3a87d525" />
+<img width="800" alt="Opciones de Programar apagado" src="https://github.com/user-attachments/assets/7ecc865c-589e-4371-b075-235bc91e54a9" />
 
-- [ ] Paginación de vistas de más de 2 000 filas y progreso por bytes.
-- [ ] Restauración de retiradas desde la propia interfaz. Actualmente los archivos se recuperan desde .Gestor-recuperacion.
+### Host Block
 
-## Publicar una versión
+Bloquea una lista de dominios no deseados mediante el archivo `hosts` de Windows. Puedes activarlo, actualizar la lista o desactivarlo cuando quieras, y antes de cada cambio se guarda un respaldo. Windows pedirá permiso de administrador una vez mientras el gestor siga abierto.
 
-Al abrirse, el gestor lee `version.txt` del repositorio Xaival/Gestor-de-archivos. Si anuncia una versión posterior a la suya, el cuadro del logo del menú pasa a ser Actualizar y abre https://github.com/Xaival/Gestor-de-archivos/tree/main. No descarga ni instala nada. Sin conexión lo reintenta durante unos minutos y no muestra errores.
+<!-- Captura 13 -->
+<img width="800" alt="Herramienta Host Block" src="https://github.com/user-attachments/assets/7692cabb-1a98-441f-b34a-1390f9e083ab" />
 
-1. Cambia `version` en `Proyecto/main.go`, con el formato `v2026.12.24`, y compila.
-2. Publica `GestorArchivos.exe` en Releases. Supera el límite de 100 MB por archivo del repositorio.
-3. Cambia `version.txt` al final, para no anunciar una versión que aún no se puede descargar.
+### Comprimir vídeo
+
+Reduce el tamaño de un vídeo o de todos los de una carpeta, en MP4, MKV o WebM, y permite cambiar la resolución. Crea una copia terminada en `_comprimido` y conserva el original. En MP4 y MKV aprovecha la tarjeta gráfica NVIDIA si es compatible.
+
+<!-- Captura 14 -->
+<img width="800" alt="Herramienta Comprimir vídeo" src="https://github.com/user-attachments/assets/ceaa2d0b-1189-4139-8fdc-30d6c21a5793" />
+
+## Antes de empezar
+
+- Revisa la vista previa antes de aplicar los cambios: no hay un botón para deshacer.
+- Si detienes una operación, los cambios ya hechos se mantienen.
+- Las carpetas del sistema están protegidas y no se pueden modificar.
