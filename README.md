@@ -102,7 +102,9 @@ Apaga el equipo cuando pase el tiempo que indiques o a una hora concreta. Manté
 
 ### Host Block
 
-Bloquea una lista de dominios no deseados mediante el archivo `hosts` de Windows. Puedes activarlo, actualizar la lista o desactivarlo cuando quieras, y se guarda un respaldo de tus líneas originales. Windows pedirá permiso de administrador una vez mientras el gestor siga abierto.
+Bloquea una lista de dominios no deseados mediante el archivo `hosts` de Windows. **Actualizar** bloquea los dominios en el momento y deja una tarea de Windows que renueva la lista cada vez que inicias sesión. **Desactivar** quita los dominios y la tarea. Se guarda un respaldo de tus líneas originales y Windows pedirá permiso de administrador una vez mientras el gestor siga abierto.
+
+La tarea usa una copia del programa guardada en `Archivos de programa\GestorArchivos`, así que sigue funcionando aunque muevas o borres el original. Desactívala desde el gestor antes de borrarlo. Al cambiar de versión, pulsa **Actualizar** para renovar también esa copia.
 
 <!-- Captura 12 -->
 <img width="800" alt="Herramienta Host Block" src="https://github.com/user-attachments/assets/7ecc865c-589e-4371-b075-235bc91e54a9" />
